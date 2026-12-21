@@ -56,6 +56,7 @@ using (var scope = app.Services.CreateScope())
         scope.ServiceProvider.GetRequiredService<MetroGuideDbContext>();
 
     await DbSeeder.SeedAsync(dbContext);
+    await TourSeeder.SeedAsync(dbContext);
 }
 
 if (!app.Environment.IsDevelopment())

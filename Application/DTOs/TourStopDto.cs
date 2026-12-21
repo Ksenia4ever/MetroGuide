@@ -11,5 +11,7 @@
         public int MetroStationId { get; set; }
 
         public string MetroStationName { get; set; } = string.Empty;
+
+        public List<TourStopAttractionDto> Attractions { get; set; } = new();
     }
 }

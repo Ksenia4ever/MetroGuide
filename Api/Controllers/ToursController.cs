@@ -19,7 +19,8 @@ namespace MetroGuide.Api.Controllers
         public async Task<ActionResult<List<TourDto>>> GetAll(
             CancellationToken cancellationToken)
         {
-            var tours = await _tourService.GetAllAsync(cancellationToken);
+            var tours =
+                await _tourService.GetAllAsync(cancellationToken);
 
             return Ok(tours);
         }
@@ -29,9 +30,10 @@ namespace MetroGuide.Api.Controllers
             int id,
             CancellationToken cancellationToken)
         {
-            var tour = await _tourService.GetByIdAsync(
-                id,
-                cancellationToken);
+            var tour =
+                await _tourService.GetByIdAsync(
+                    id,
+                    cancellationToken);
 
             if (tour is null)
             {
@@ -39,6 +41,19 @@ namespace MetroGuide.Api.Controllers
             }
 
             return Ok(tour);
+        }
+
+        [HttpGet("search")]
+        public async Task<ActionResult<List<TourDto>>> Search(
+            [FromQuery] TourSearchRequest request,
+            CancellationToken cancellationToken)
+        {
+            var tours =
+                await _tourService.SearchAsync(
+                    request,
+                    cancellationToken);
+
+            return Ok(tours);
         }
     }
 }
