@@ -67,6 +67,7 @@ builder.Services.AddScoped<IMetroLineRepository, MetroLineRepository>();
 builder.Services.AddScoped<IAttractionRepository, AttractionRepository>();
 builder.Services.AddScoped<ITourThemeRepository, TourThemeRepository>();
 builder.Services.AddScoped<ITourRepository, TourRepository>();
+builder.Services.AddScoped<IFavoriteTourRepository, FavoriteTourRepository>();
 
 // Services
 builder.Services.AddScoped<IMetroLineService, MetroLineService>();
@@ -74,6 +75,7 @@ builder.Services.AddScoped<IAttractionService, AttractionService>();
 builder.Services.AddScoped<ITourThemeService, TourThemeService>();
 builder.Services.AddScoped<ITourService, TourService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IFavoriteTourService, FavoriteTourService>();
 
 // Controllers
 builder.Services.AddControllersWithViews(options =>
