@@ -14,5 +14,9 @@ namespace MetroGuide.Application.Interfaces
         Task<List<StationAttraction>> GetByStationIdAsync(
             int stationId,
             CancellationToken cancellationToken = default);
+
+        Task<List<Attraction>> SearchAsync(
+            string name,
+            CancellationToken cancellationToken = default);
     }
 }

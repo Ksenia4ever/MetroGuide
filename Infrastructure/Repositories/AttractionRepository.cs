@@ -48,5 +48,23 @@ namespace MetroGuide.Infrastructure.Repositories
                 .OrderBy(item => item.DistanceMeters)
                 .ToListAsync(cancellationToken);
         }
+
+        public async Task<List<Attraction>> SearchAsync(
+            string name,
+            CancellationToken cancellationToken = default)
+        {
+            var pattern = "%" + name
+                .Replace("\\", "\\\\")
+                .Replace("%", "\\%")
+                .Replace("_", "\\_") + "%";
+
+            return await _context.Attractions
+                .AsNoTracking()
+                .Include(attraction => attraction.Media)
+                .Where(attraction =>
+                    EF.Functions.ILike(attraction.Name, pattern, "\\"))
+                .OrderBy(attraction => attraction.Name)
+                .ToListAsync(cancellationToken);
+        }
     }
 }

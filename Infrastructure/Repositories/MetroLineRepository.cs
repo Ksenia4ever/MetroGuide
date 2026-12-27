@@ -23,5 +23,22 @@ namespace MetroGuide.Infrastructure.Repositories
                 .OrderBy(line => line.DisplayOrder)
                 .ToListAsync(cancellationToken);
         }
+
+        public async Task<List<MetroStation>> SearchStationsAsync(
+            string name,
+            CancellationToken cancellationToken = default)
+        {
+            var pattern = "%" + name
+                .Replace("\\", "\\\\")
+                .Replace("%", "\\%")
+                .Replace("_", "\\_") + "%";
+
+            return await _context.MetroStations
+                .AsNoTracking()
+                .Where(station =>
+                    EF.Functions.ILike(station.Name, pattern, "\\"))
+                .OrderBy(station => station.Name)
+                .ToListAsync(cancellationToken);
+        }
     }
 }

@@ -8,7 +8,8 @@ namespace MetroGuide.Application.Services
     {
         private readonly IAttractionRepository _attractionRepository;
 
-        public AttractionService(IAttractionRepository attractionRepository)
+        public AttractionService(
+            IAttractionRepository attractionRepository)
         {
             _attractionRepository = attractionRepository;
         }
@@ -17,7 +18,8 @@ namespace MetroGuide.Application.Services
             CancellationToken cancellationToken = default)
         {
             var attractions =
-                await _attractionRepository.GetAllAsync(cancellationToken);
+                await _attractionRepository.GetAllAsync(
+                    cancellationToken);
 
             return attractions
                 .Select(MapAttraction)
@@ -29,7 +31,9 @@ namespace MetroGuide.Application.Services
             CancellationToken cancellationToken = default)
         {
             var attraction =
-                await _attractionRepository.GetByIdAsync(id, cancellationToken);
+                await _attractionRepository.GetByIdAsync(
+                    id,
+                    cancellationToken);
 
             return attraction is null
                 ? null
@@ -53,6 +57,7 @@ namespace MetroGuide.Application.Services
                     Description = item.Attraction.Description,
                     DistanceMeters = item.DistanceMeters,
                     WalkingMinutes = item.WalkingMinutes,
+
                     PreviewUrl = item.Attraction.Media
                         .FirstOrDefault(media => media.MediaType == "image")
                         ?.Url
@@ -60,7 +65,27 @@ namespace MetroGuide.Application.Services
                 .ToList();
         }
 
-        private static AttractionDto MapAttraction(Attraction attraction)
+        public async Task<List<AttractionDto>> SearchAsync(
+            string name,
+            CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return new List<AttractionDto>();
+            }
+
+            var attractions =
+                await _attractionRepository.SearchAsync(
+                    name.Trim(),
+                    cancellationToken);
+
+            return attractions
+                .Select(MapAttraction)
+                .ToList();
+        }
+
+        private static AttractionDto MapAttraction(
+            Attraction attraction)
         {
             return new AttractionDto
             {

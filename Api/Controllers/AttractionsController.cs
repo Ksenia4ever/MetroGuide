@@ -10,7 +10,8 @@ namespace MetroGuide.Api.Controllers
     {
         private readonly IAttractionService _attractionService;
 
-        public AttractionsController(IAttractionService attractionService)
+        public AttractionsController(
+            IAttractionService attractionService)
         {
             _attractionService = attractionService;
         }
@@ -20,7 +21,8 @@ namespace MetroGuide.Api.Controllers
             CancellationToken cancellationToken)
         {
             var attractions =
-                await _attractionService.GetAllAsync(cancellationToken);
+                await _attractionService.GetAllAsync(
+                    cancellationToken);
 
             return Ok(attractions);
         }
@@ -31,7 +33,9 @@ namespace MetroGuide.Api.Controllers
             CancellationToken cancellationToken)
         {
             var attraction =
-                await _attractionService.GetByIdAsync(id, cancellationToken);
+                await _attractionService.GetByIdAsync(
+                    id,
+                    cancellationToken);
 
             if (attraction is null)
             {
@@ -39,6 +43,24 @@ namespace MetroGuide.Api.Controllers
             }
 
             return Ok(attraction);
+        }
+
+        [HttpGet("search")]
+        public async Task<ActionResult<List<AttractionDto>>> Search(
+            [FromQuery] string? name,
+            CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return BadRequest("Search name is required.");
+            }
+
+            var attractions =
+                await _attractionService.SearchAsync(
+                    name,
+                    cancellationToken);
+
+            return Ok(attractions);
         }
     }
 }

@@ -6,5 +6,9 @@ namespace MetroGuide.Application.Interfaces
     {
         Task<List<MetroLine>> GetAllWithStationsAsync(
             CancellationToken cancellationToken = default);
+
+        Task<List<MetroStation>> SearchStationsAsync(
+            string name,
+            CancellationToken cancellationToken = default);
     }
 }
