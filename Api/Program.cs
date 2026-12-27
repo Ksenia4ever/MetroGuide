@@ -6,6 +6,7 @@ using MetroGuide.Infrastructure.Identity;
 using MetroGuide.Infrastructure.Repositories;
 using MetroGuide.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -50,6 +51,17 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// CSRF protection
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+
+    options.Cookie.Name = "MetroGuide.Antiforgery";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+});
+
 // Repositories
 builder.Services.AddScoped<IMetroLineRepository, MetroLineRepository>();
 builder.Services.AddScoped<IAttractionRepository, AttractionRepository>();
@@ -64,7 +76,11 @@ builder.Services.AddScoped<ITourService, TourService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 // Controllers
-builder.Services.AddControllers();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(
+        new AutoValidateAntiforgeryTokenAttribute());
+});
 
 // React frontend
 builder.Services.AddCors(options =>
@@ -72,7 +88,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("Frontend", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins("https://localhost:5173")
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
