@@ -4,6 +4,7 @@ using MetroGuide.Infrastructure.Data;
 using MetroGuide.Infrastructure.Data.Seed;
 using MetroGuide.Infrastructure.Identity;
 using MetroGuide.Infrastructure.Repositories;
+using MetroGuide.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,7 +19,36 @@ builder.Services.AddDbContext<MetroGuideDbContext>(options =>
 // Identity
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>()
-    .AddEntityFrameworkStores<MetroGuideDbContext>();
+    .AddEntityFrameworkStores<MetroGuideDbContext>()
+    .AddDefaultTokenProviders();
+
+// Authentication cookies
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "MetroGuide.Auth";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+
+    options.ExpireTimeSpan = TimeSpan.FromDays(7);
+    options.SlidingExpiration = true;
+
+    options.Events.OnRedirectToLogin = context =>
+    {
+        context.Response.StatusCode =
+            StatusCodes.Status401Unauthorized;
+
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode =
+            StatusCodes.Status403Forbidden;
+
+        return Task.CompletedTask;
+    };
+});
 
 // Repositories
 builder.Services.AddScoped<IMetroLineRepository, MetroLineRepository>();
@@ -31,6 +61,7 @@ builder.Services.AddScoped<IMetroLineService, MetroLineService>();
 builder.Services.AddScoped<IAttractionService, AttractionService>();
 builder.Services.AddScoped<ITourThemeService, TourThemeService>();
 builder.Services.AddScoped<ITourService, TourService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 // Controllers
 builder.Services.AddControllers();
@@ -41,22 +72,22 @@ builder.Services.AddCors(options =>
     options.AddPolicy("Frontend", policy =>
     {
         policy
-            .AllowAnyOrigin()
+            .WithOrigins("http://localhost:5173")
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
 var app = builder.Build();
 
-// Seed initial database data
+// Database seeding
 using (var scope = app.Services.CreateScope())
 {
     var dbContext =
         scope.ServiceProvider.GetRequiredService<MetroGuideDbContext>();
 
     await DbSeeder.SeedAsync(dbContext);
-    await TourSeeder.SeedAsync(dbContext);
 }
 
 if (!app.Environment.IsDevelopment())
@@ -65,6 +96,8 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseRouting();
 
 app.UseCors("Frontend");
 
