@@ -1,4 +1,6 @@
-﻿namespace MetroGuide.Domain.Entities
+﻿using MetroGuide.Domain.Constants;
+
+namespace MetroGuide.Domain.Entities
 {
     public class UserTour
     {
@@ -17,6 +19,7 @@
         public int? CurrentTourStopId { get; set; }
         public TourStop? CurrentTourStop { get; set; }
 
-        public string Status { get; set; } = "Started";
+        public string Status { get; set; } =
+            UserTourStatuses.InProgress;
     }
 }

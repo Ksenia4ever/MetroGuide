@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using MetroGuide.Domain.Constants;
 using MetroGuide.Domain.Entities;
 using MetroGuide.Infrastructure.Identity;
 
 namespace MetroGuide.Infrastructure.Data
 {
-    public class MetroGuideDbContext : IdentityDbContext<ApplicationUser>
+    public class MetroGuideDbContext
+        : IdentityDbContext<ApplicationUser>
     {
         public MetroGuideDbContext(
             DbContextOptions<MetroGuideDbContext> options)
@@ -13,63 +15,33 @@ namespace MetroGuide.Infrastructure.Data
         {
         }
 
-        // =========================================================
         // Users
-        // =========================================================
-
         public DbSet<Account> Accounts { get; set; }
-
         public DbSet<UserTour> UserTours { get; set; }
-
         public DbSet<FavoriteTour> FavoriteTours { get; set; }
-
         public DbSet<Review> Reviews { get; set; }
 
-
-        // =========================================================
         // Metro
-        // =========================================================
-
         public DbSet<MetroLine> MetroLines { get; set; }
-
         public DbSet<MetroStation> MetroStations { get; set; }
 
-
-        // =========================================================
         // Attractions
-        // =========================================================
-
         public DbSet<Attraction> Attractions { get; set; }
-
         public DbSet<StationAttraction> StationAttractions { get; set; }
-
         public DbSet<AttractionMedia> AttractionMedia { get; set; }
 
-
-        // =========================================================
         // Tours
-        // =========================================================
-
         public DbSet<Tour> Tours { get; set; }
-
         public DbSet<TourStop> TourStops { get; set; }
-
         public DbSet<TourTheme> TourThemes { get; set; }
-
         public DbSet<TourThemeLink> TourThemeLinks { get; set; }
-
         public DbSet<TourStopAttraction> TourStopAttractions { get; set; }
-
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-
-            // =========================================================
             // Account
-            // =========================================================
-
             modelBuilder.Entity<Account>(entity =>
             {
                 entity.HasKey(x => x.Id);
@@ -94,11 +66,7 @@ namespace MetroGuide.Infrastructure.Data
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
-
-            // =========================================================
             // UserTour
-            // =========================================================
-
             modelBuilder.Entity<UserTour>(entity =>
             {
                 entity.HasKey(x => x.Id);
@@ -112,6 +80,17 @@ namespace MetroGuide.Infrastructure.Data
                     x.AccountId,
                     x.TourId
                 });
+
+                // Only one active attempt per account and tour.
+                entity.HasIndex(x => new
+                {
+                    x.AccountId,
+                    x.TourId
+                }, "UX_UserTours_Active_AccountId_TourId")
+                    .HasDatabaseName("UX_UserTours_Active_AccountId_TourId")
+                    .IsUnique()
+                    .HasFilter(
+                        $"\"Status\" = '{UserTourStatuses.InProgress}'");
 
                 entity.HasOne(x => x.Account)
                     .WithMany(x => x.UserTours)
@@ -129,11 +108,7 @@ namespace MetroGuide.Infrastructure.Data
                     .OnDelete(DeleteBehavior.SetNull);
             });
 
-
-            // =========================================================
             // FavoriteTour
-            // =========================================================
-
             modelBuilder.Entity<FavoriteTour>(entity =>
             {
                 entity.HasKey(x => new
@@ -153,11 +128,7 @@ namespace MetroGuide.Infrastructure.Data
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
-
-            // =========================================================
             // Review
-            // =========================================================
-
             modelBuilder.Entity<Review>(entity =>
             {
                 entity.HasKey(x => x.Id);
@@ -186,11 +157,7 @@ namespace MetroGuide.Infrastructure.Data
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
-
-            // =========================================================
             // MetroLine
-            // =========================================================
-
             modelBuilder.Entity<MetroLine>(entity =>
             {
                 entity.HasKey(x => x.Id);
@@ -207,11 +174,7 @@ namespace MetroGuide.Infrastructure.Data
                     .IsUnique();
             });
 
-
-            // =========================================================
             // MetroStation
-            // =========================================================
-
             modelBuilder.Entity<MetroStation>(entity =>
             {
                 entity.HasKey(x => x.Id);
@@ -226,11 +189,7 @@ namespace MetroGuide.Infrastructure.Data
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-
-            // =========================================================
             // Attraction
-            // =========================================================
-
             modelBuilder.Entity<Attraction>(entity =>
             {
                 entity.HasKey(x => x.Id);
@@ -245,11 +204,7 @@ namespace MetroGuide.Infrastructure.Data
                 entity.Property(x => x.TextGuide);
             });
 
-
-            // =========================================================
             // StationAttraction
-            // =========================================================
-
             modelBuilder.Entity<StationAttraction>(entity =>
             {
                 entity.HasKey(x => new
@@ -269,11 +224,7 @@ namespace MetroGuide.Infrastructure.Data
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
-
-            // =========================================================
             // AttractionMedia
-            // =========================================================
-
             modelBuilder.Entity<AttractionMedia>(entity =>
             {
                 entity.HasKey(x => x.Id);
@@ -292,11 +243,7 @@ namespace MetroGuide.Infrastructure.Data
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
-
-            // =========================================================
             // Tour
-            // =========================================================
-
             modelBuilder.Entity<Tour>(entity =>
             {
                 entity.HasKey(x => x.Id);
@@ -309,11 +256,7 @@ namespace MetroGuide.Infrastructure.Data
                     .IsRequired();
             });
 
-
-            // =========================================================
             // TourStop
-            // =========================================================
-
             modelBuilder.Entity<TourStop>(entity =>
             {
                 entity.HasKey(x => x.Id);
@@ -336,11 +279,7 @@ namespace MetroGuide.Infrastructure.Data
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
-
-            // =========================================================
             // TourTheme
-            // =========================================================
-
             modelBuilder.Entity<TourTheme>(entity =>
             {
                 entity.HasKey(x => x.Id);
@@ -353,11 +292,7 @@ namespace MetroGuide.Infrastructure.Data
                     .IsUnique();
             });
 
-
-            // =========================================================
             // TourThemeLink
-            // =========================================================
-
             modelBuilder.Entity<TourThemeLink>(entity =>
             {
                 entity.HasKey(x => new
@@ -377,11 +312,7 @@ namespace MetroGuide.Infrastructure.Data
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
-
-            // =========================================================
             // TourStopAttraction
-            // =========================================================
-
             modelBuilder.Entity<TourStopAttraction>(entity =>
             {
                 entity.HasKey(x => new
@@ -403,117 +334,3 @@ namespace MetroGuide.Infrastructure.Data
         }
     }
 }
-//using MetroGuide.Models;
-//using Microsoft.EntityFrameworkCore;
-//using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-
-//namespace MetroGuide.Data
-//{
-//    public class MetroGuideDbContext : IdentityDbContext<ApplicationUser>
-//    {
-//        public MetroGuideDbContext(DbContextOptions<MetroGuideDbContext> options)
-//            : base(options)
-//        {
-//        }
-
-//        public DbSet<MetroLine> MetroLines { get; set; }
-//        public DbSet<MetroStation> MetroStations { get; set; }
-//        public DbSet<Attraction> Attractions { get; set; }
-//        public DbSet<StationAttraction> StationAttractions { get; set; }
-//        public DbSet<Tour> Tours { get; set; }
-//        public DbSet<TourStop> TourStops { get; set; }
-//        public DbSet<TourTheme> TourThemes { get; set; }
-//        public DbSet<TourThemeLink> TourThemeLinks { get; set; }
-//        public DbSet<TourStopAttraction> TourStopAttractions { get; set; }
-//        public DbSet<AttractionMedia> AttractionMedia { get; set; }
-
-//        protected override void OnModelCreating(ModelBuilder modelBuilder)
-//        {
-//            base.OnModelCreating(modelBuilder);
-
-//            modelBuilder.Entity<StationAttraction>(entity =>
-//            {
-//                entity.HasKey(x => new
-//                {
-//                    x.MetroStationId,
-//                    x.AttractionId
-//                });
-
-//                entity.HasOne(x => x.MetroStation)
-//                    .WithMany(x => x.StationAttractions)
-//                    .HasForeignKey(x => x.MetroStationId)
-//                    .OnDelete(DeleteBehavior.Cascade);
-
-//                entity.HasOne(x => x.Attraction)
-//                    .WithMany(x => x.StationAttractions)
-//                    .HasForeignKey(x => x.AttractionId)
-//                    .OnDelete(DeleteBehavior.Cascade);
-//            });
-
-//            modelBuilder.Entity<TourThemeLink>(entity =>
-//            {
-//                entity.HasKey(x => new
-//                {
-//                    x.TourId,
-//                    x.TourThemeId
-//                });
-
-//                entity.HasOne(x => x.Tour)
-//                    .WithMany(x => x.TourThemeLinks)
-//                    .HasForeignKey(x => x.TourId)
-//                    .OnDelete(DeleteBehavior.Cascade);
-
-//                entity.HasOne(x => x.TourTheme)
-//                    .WithMany(x => x.TourThemeLinks)
-//                    .HasForeignKey(x => x.TourThemeId)
-//                    .OnDelete(DeleteBehavior.Cascade);
-//            });
-
-//            modelBuilder.Entity<TourStopAttraction>(entity =>
-//            {
-//                entity.HasKey(x => new
-//                {
-//                    x.TourStopId,
-//                    x.AttractionId
-//                });
-
-//                entity.HasOne(x => x.TourStop)
-//                    .WithMany(x => x.TourStopAttractions)
-//                    .HasForeignKey(x => x.TourStopId)
-//                    .OnDelete(DeleteBehavior.Cascade);
-
-//                entity.HasOne(x => x.Attraction)
-//                    .WithMany(x => x.TourStopAttractions)
-//                    .HasForeignKey(x => x.AttractionId)
-//                    .OnDelete(DeleteBehavior.Cascade);
-//            });
-
-//            modelBuilder.Entity<TourStop>()
-//                .HasIndex(ts => new
-//                {
-//                    ts.TourId,
-//                    ts.StopOrder
-//                })
-//                .IsUnique();
-//            modelBuilder.Entity<TourStop>()
-//    .HasOne(x => x.Tour)
-//    .WithMany(x => x.TourStops)
-//    .HasForeignKey(x => x.TourId)
-//    .OnDelete(DeleteBehavior.Cascade);
-
-//            modelBuilder.Entity<MetroLine>()
-//                .HasIndex(x => x.Name)
-//                .IsUnique();
-
-//            modelBuilder.Entity<TourTheme>()
-//                .HasIndex(x => x.Name)
-//                .IsUnique();
-//            modelBuilder.Entity<MetroStation>()
-//                .HasOne(x => x.MetroLine)
-//                .WithMany(x => x.Stations)
-//                .HasForeignKey(x => x.MetroLineId)
-//                .OnDelete(DeleteBehavior.Restrict);
-
-//        }
-//    }
-//}

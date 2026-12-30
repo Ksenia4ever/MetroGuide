@@ -17,7 +17,7 @@ namespace MetroGuide.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -52,7 +52,7 @@ namespace MetroGuide.Infrastructure.Migrations
                     b.HasIndex("IdentityUserId")
                         .IsUnique();
 
-                    b.ToTable("Accounts", (string)null);
+                    b.ToTable("Accounts");
                 });
 
             modelBuilder.Entity("MetroGuide.Domain.Entities.Attraction", b =>
@@ -83,7 +83,7 @@ namespace MetroGuide.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Attractions", (string)null);
+                    b.ToTable("Attractions");
                 });
 
             modelBuilder.Entity("MetroGuide.Domain.Entities.AttractionMedia", b =>
@@ -111,7 +111,7 @@ namespace MetroGuide.Infrastructure.Migrations
 
                     b.HasIndex("AttractionId");
 
-                    b.ToTable("AttractionMedia", (string)null);
+                    b.ToTable("AttractionMedia");
                 });
 
             modelBuilder.Entity("MetroGuide.Domain.Entities.FavoriteTour", b =>
@@ -126,7 +126,7 @@ namespace MetroGuide.Infrastructure.Migrations
 
                     b.HasIndex("TourId");
 
-                    b.ToTable("FavoriteTours", (string)null);
+                    b.ToTable("FavoriteTours");
                 });
 
             modelBuilder.Entity("MetroGuide.Domain.Entities.MetroLine", b =>
@@ -155,7 +155,7 @@ namespace MetroGuide.Infrastructure.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("MetroLines", (string)null);
+                    b.ToTable("MetroLines");
                 });
 
             modelBuilder.Entity("MetroGuide.Domain.Entities.MetroStation", b =>
@@ -184,7 +184,7 @@ namespace MetroGuide.Infrastructure.Migrations
 
                     b.HasIndex("MetroLineId");
 
-                    b.ToTable("MetroStations", (string)null);
+                    b.ToTable("MetroStations");
                 });
 
             modelBuilder.Entity("MetroGuide.Domain.Entities.Review", b =>
@@ -217,7 +217,7 @@ namespace MetroGuide.Infrastructure.Migrations
                     b.HasIndex("AccountId", "TourId")
                         .IsUnique();
 
-                    b.ToTable("Reviews", null, t =>
+                    b.ToTable("Reviews", t =>
                         {
                             t.HasCheckConstraint("CK_Reviews_Rating", "\"Rating\" >= 1 AND \"Rating\" <= 5");
                         });
@@ -241,7 +241,7 @@ namespace MetroGuide.Infrastructure.Migrations
 
                     b.HasIndex("AttractionId");
 
-                    b.ToTable("StationAttractions", (string)null);
+                    b.ToTable("StationAttractions");
                 });
 
             modelBuilder.Entity("MetroGuide.Domain.Entities.Tour", b =>
@@ -266,7 +266,7 @@ namespace MetroGuide.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tours", (string)null);
+                    b.ToTable("Tours");
                 });
 
             modelBuilder.Entity("MetroGuide.Domain.Entities.TourStop", b =>
@@ -296,7 +296,7 @@ namespace MetroGuide.Infrastructure.Migrations
                     b.HasIndex("TourId", "StopOrder")
                         .IsUnique();
 
-                    b.ToTable("TourStops", (string)null);
+                    b.ToTable("TourStops");
                 });
 
             modelBuilder.Entity("MetroGuide.Domain.Entities.TourStopAttraction", b =>
@@ -311,7 +311,7 @@ namespace MetroGuide.Infrastructure.Migrations
 
                     b.HasIndex("AttractionId");
 
-                    b.ToTable("TourStopAttractions", (string)null);
+                    b.ToTable("TourStopAttractions");
                 });
 
             modelBuilder.Entity("MetroGuide.Domain.Entities.TourTheme", b =>
@@ -332,7 +332,7 @@ namespace MetroGuide.Infrastructure.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("TourThemes", (string)null);
+                    b.ToTable("TourThemes");
                 });
 
             modelBuilder.Entity("MetroGuide.Domain.Entities.TourThemeLink", b =>
@@ -347,7 +347,7 @@ namespace MetroGuide.Infrastructure.Migrations
 
                     b.HasIndex("TourThemeId");
 
-                    b.ToTable("TourThemeLinks", (string)null);
+                    b.ToTable("TourThemeLinks");
                 });
 
             modelBuilder.Entity("MetroGuide.Domain.Entities.UserTour", b =>
@@ -386,7 +386,12 @@ namespace MetroGuide.Infrastructure.Migrations
 
                     b.HasIndex("AccountId", "TourId");
 
-                    b.ToTable("UserTours", (string)null);
+                    b.HasIndex(new[] { "AccountId", "TourId" }, "UX_UserTours_Active_AccountId_TourId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_UserTours_Active_AccountId_TourId")
+                        .HasFilter("\"Status\" = 'InProgress'");
+
+                    b.ToTable("UserTours");
                 });
 
             modelBuilder.Entity("MetroGuide.Infrastructure.Identity.ApplicationUser", b =>
